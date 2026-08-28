@@ -1,0 +1,57 @@
+# epica_auth
+
+Shared authentication / license subsystem for Epica Audio plugins, packaged as a
+JUCE module plus a bundled binary-data target for the auth-screen art.
+
+Previously every plugin carried its own byte-for-byte copy of this code under
+`ui/<name>UI/Source/` (`EpicaLib/*`, `XOR`, `ValidatingOverlay`, `validations/*`
+and 8 Projucer-generated auth screens). This module is the single source of truth.
+
+## What's inside
+
+```
+modules/epica_auth/
+  epica_auth.h / .cpp          umbrella header + single compiled unit
+  epica_auth_AuthConstants.h   ValidationState, MONGO_ID_SIZE, ...
+  epicalib/                    Logger, Platforms, Datetime, HTTPClient, Helpers
+  crypto/XOR.*
+  validation/Validation.*      trial / NFR / live file + trial server checks
+  auth/AuthClient.*            headless license POST + encrypted-file write
+  ui/                          Fonts, ValidatingOverlay, and the 8 screens:
+                               Auth, NFRAuth, NFRExpired, StartTrial, TrialExpired,
+                               Error, StacksError, StacksLicenseExpired
+assets/                        canonical skin PNGs + Aldrich / Mulish fonts
+```
+
+The auth screens are a **fixed 356×494** and identical across every plugin. They no
+longer track each plugin's `PluginView` size — the plugin editor opens at the auth
+canvas size and resizes to its `PluginView` design size once validation passes.
+
+## Consuming it from a plugin
+
+Add as a submodule at the repo root:
+
+```sh
+git submodule add https://github.com/epicaaudio/auth.git EpicaAuth
+```
+
+In `Plugin.cmake` (after `add_subdirectory(thirdparty/juce ...)`):
+
+```cmake
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/EpicaAuth ${CMAKE_BINARY_DIR}/EpicaAuth)
+target_link_libraries(${INTERNAL_PLUGIN_NAME} PRIVATE epica_auth)
+```
+
+Then in code:
+
+```cpp
+#include <epica_auth/epica_auth.h>
+```
+
+The plugin must define the usual auth compile definitions (already set by every
+plugin's `CMakeLists.txt`): `AUTH_SERVER_URL`, `SERVER_TOKEN`, `AUTHORIZATION_TOKEN`,
+`XOR_KEY`, `PLUGIN_SLUG`, `STACKS_PRODUCT_ID`, and the `*_BUILD` flavour flag.
+
+Remove the now-duplicated files from the plugin tree (`EpicaLib/*`, `XOR.*`,
+`ValidatingOverlay.h`, `validations/**`, the 8 screen `.{cpp,h}`) and repoint the
+handful of `#include`s to `<epica_auth/epica_auth.h>`.
