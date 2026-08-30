@@ -1,7 +1,7 @@
 /*
   ==============================================================================
 
-  Shared Epica auth screen. Fixed 534x741 canvas, identical across all plugins.
+  Shared Epica auth screen. Fixed 445x618 canvas, identical across all plugins.
 
   ==============================================================================
 */
@@ -34,7 +34,7 @@ StartTrial::StartTrial (std::function<void()> openPlugin, std::function<void()> 
                                        juce::ImageCache::getFromMemory (EpicaAuthData::button_start_trial_up_png, EpicaAuthData::button_start_trial_up_pngSize), 1.000f, juce::Colour (0x00000000),
                                        juce::Image(), 1.000f, juce::Colour (0x00000000),
                                        juce::ImageCache::getFromMemory (EpicaAuthData::button_start_trial_down_png, EpicaAuthData::button_start_trial_down_pngSize), 1.000f, juce::Colour (0x00000000));
-    juce__StartTrialButton->setBounds (42, 450, 450, 69);
+    juce__StartTrialButton->setBounds (35, 375, 375, 58);
 
     drawable1 = juce::Drawable::createFromImageData (EpicaAuthData::skin_start_trial_png, EpicaAuthData::skin_start_trial_pngSize);
 

@@ -1,7 +1,7 @@
 /*
   ==============================================================================
 
-  Shared Epica auth screen. Fixed 534x741 canvas, identical across all plugins.
+  Shared Epica auth screen. Fixed 445x618 canvas, identical across all plugins.
 
   ==============================================================================
 */
@@ -30,27 +30,27 @@ NFRAuth::NFRAuth (std::function<void()> openPlugin)
     juce__emailNFRInput->setColour (juce::TextEditor::textColourId, juce::Colour (0xff252525));
     juce__emailNFRInput->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x63495358));
     juce__emailNFRInput->setText (juce::String());
-    juce__emailNFRInput->setBounds (42, 252, 450, 51);
+    juce__emailNFRInput->setBounds (35, 210, 375, 43);
 
     juce__emailLabel.reset (new juce::Label ("emailLabel", TRANS("email")));
     addAndMakeVisible (juce__emailLabel.get());
-    juce__emailLabel->setFont (EpicaLib::Fonts::aldrich (16.50f));
+    juce__emailLabel->setFont (EpicaLib::Fonts::aldrich (13.75f));
     juce__emailLabel->setJustificationType (juce::Justification::centredLeft);
     juce__emailLabel->setEditable (false, false, false);
     juce__emailLabel->setColour (juce::Label::textColourId, juce::Colour (0xff3182b5));
     juce__emailLabel->setColour (juce::TextEditor::textColourId, juce::Colours::black);
     juce__emailLabel->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x00000000));
-    juce__emailLabel->setBounds (42, 225, 225, 24);
+    juce__emailLabel->setBounds (35, 188, 188, 20);
 
     juce__errorNFR.reset (new juce::Label ("errorNFR", juce::String()));
     addAndMakeVisible (juce__errorNFR.get());
-    juce__errorNFR->setFont (EpicaLib::Fonts::mulish (19.50f));
+    juce__errorNFR->setFont (EpicaLib::Fonts::mulish (16.25f));
     juce__errorNFR->setJustificationType (juce::Justification::centred);
     juce__errorNFR->setEditable (false, false, false);
     juce__errorNFR->setColour (juce::Label::textColourId, juce::Colour (0x9cff1b1b));
     juce__errorNFR->setColour (juce::TextEditor::textColourId, juce::Colours::black);
     juce__errorNFR->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x00000000));
-    juce__errorNFR->setBounds (42, 309, 450, 21);
+    juce__errorNFR->setBounds (35, 258, 375, 18);
 
     juce__textLicenseSubmit.reset (new juce::ImageButton ("LicenseSubmit"));
     addAndMakeVisible (juce__textLicenseSubmit.get());
@@ -61,7 +61,7 @@ NFRAuth::NFRAuth (std::function<void()> openPlugin)
                                         juce::ImageCache::getFromMemory (EpicaAuthData::button_activate_up_png, EpicaAuthData::button_activate_up_pngSize), 1.000f, juce::Colour (0x00000000),
                                         juce::Image(), 1.000f, juce::Colour (0x00000000),
                                         juce::ImageCache::getFromMemory (EpicaAuthData::button_activate_down_png, EpicaAuthData::button_activate_down_pngSize), 1.000f, juce::Colour (0x00000000));
-    juce__textLicenseSubmit->setBounds (42, 342, 450, 69);
+    juce__textLicenseSubmit->setBounds (35, 285, 375, 58);
 
     drawable1 = juce::Drawable::createFromImageData (EpicaAuthData::skin_nfr_auth_png, EpicaAuthData::skin_nfr_auth_pngSize);
 

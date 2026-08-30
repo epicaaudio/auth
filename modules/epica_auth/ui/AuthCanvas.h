@@ -7,11 +7,11 @@
 // plugin editor must open the auth view NON-RESIZABLE at these dimensions,
 // e.g. `setResizable (false, false); setSize (kAuthWidth, kAuthHeight);`.
 //
-// 534x741 (portrait). Sized so the licence-key field on Auth can hold a full
-// PEM public key without cramped wrapping. The bundled skin_*.png art is a
-// matching 2x (1068x1482).
+// 445x618 (portrait) — a 1.25x scale of the historical 356x494. Sized so the
+// licence-key field on Auth can hold a full PEM public key without cramped
+// wrapping. The bundled skin_*.png art is a matching 2x (890x1236).
 namespace epica_auth
 {
-    constexpr int kAuthWidth  = 534;
-    constexpr int kAuthHeight = 741;
+    constexpr int kAuthWidth  = 445;
+    constexpr int kAuthHeight = 618;
 }

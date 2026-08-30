@@ -1,6 +1,6 @@
 #pragma once
 
-// Umbrella for the shared, fixed-size (534x741) Epica auth screens.
+// Umbrella for the shared, fixed-size (445x618) Epica auth screens.
 // Root instantiates these directly; the class names are unchanged from the
 // former per-plugin Projucer-generated versions.
 

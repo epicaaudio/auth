@@ -1,7 +1,7 @@
 /*
   ==============================================================================
 
-  Shared Epica auth screen. Fixed 534x741 canvas, identical across all plugins.
+  Shared Epica auth screen. Fixed 445x618 canvas, identical across all plugins.
 
   ==============================================================================
 */
@@ -17,14 +17,14 @@ Error::Error ()
     juce__label2.reset (new juce::Label ("new label",
                                          TRANS("Please contact our support team for help.")));
     addAndMakeVisible (juce__label2.get());
-    juce__label2->setFont (EpicaLib::Fonts::mulish (24.00f));
+    juce__label2->setFont (EpicaLib::Fonts::mulish (20.00f));
     juce__label2->setJustificationType (juce::Justification::centred);
     juce__label2->setEditable (false, false, false);
     juce__label2->setColour (juce::Label::textColourId, juce::Colour (0x6bbb1515));
     juce__label2->setColour (juce::TextEditor::textColourId, juce::Colours::black);
     juce__label2->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x00000000));
 
-    juce__label2->setBounds (42, 294, 450, 36);
+    juce__label2->setBounds (35, 245, 375, 30);
 
     juce__contactSupportButton.reset (new juce::ImageButton ("contactSupport"));
     addAndMakeVisible (juce__contactSupportButton.get());
@@ -35,19 +35,19 @@ Error::Error ()
                                            juce::ImageCache::getFromMemory (EpicaAuthData::button_contact_support_up_png, EpicaAuthData::button_contact_support_up_pngSize), 1.000f, juce::Colour (0x00000000),
                                            juce::Image(), 1.000f, juce::Colour (0x00000000),
                                            juce::ImageCache::getFromMemory (EpicaAuthData::button_contact_support_down_png, EpicaAuthData::button_contact_support_down_pngSize), 1.000f, juce::Colour (0x00000000));
-    juce__contactSupportButton->setBounds (102, 390, 330, 75);
+    juce__contactSupportButton->setBounds (85, 325, 275, 63);
 
     juce__label3.reset (new juce::Label ("new label",
                                          TRANS("ERROR")));
     addAndMakeVisible (juce__label3.get());
-    juce__label3->setFont (EpicaLib::Fonts::aldrich (45.00f));
+    juce__label3->setFont (EpicaLib::Fonts::aldrich (37.50f));
     juce__label3->setJustificationType (juce::Justification::centred);
     juce__label3->setEditable (false, false, false);
     juce__label3->setColour (juce::Label::textColourId, juce::Colour (0x6bbb1515));
     juce__label3->setColour (juce::TextEditor::textColourId, juce::Colours::black);
     juce__label3->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x00000000));
 
-    juce__label3->setBounds (42, 225, 450, 60);
+    juce__label3->setBounds (35, 188, 375, 50);
 
     drawable1 = juce::Drawable::createFromImageData (EpicaAuthData::skin_error_png, EpicaAuthData::skin_error_pngSize);
 
