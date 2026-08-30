@@ -1,7 +1,7 @@
 /*
   ==============================================================================
 
-  Shared Epica auth screen. Fixed 356x494 canvas, identical across all plugins.
+  Shared Epica auth screen. Fixed 534x741 canvas, identical across all plugins.
 
   ==============================================================================
 */

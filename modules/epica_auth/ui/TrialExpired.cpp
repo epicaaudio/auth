@@ -1,13 +1,14 @@
 /*
   ==============================================================================
 
-  Shared Epica auth screen. Fixed 356x494 canvas, identical across all plugins.
+  Shared Epica auth screen. Fixed 534x741 canvas, identical across all plugins.
 
   ==============================================================================
 */
 
 #include <EpicaAuthData.h>
 #include "TrialExpired.h"
+#include "AuthCanvas.h"
 
 //==============================================================================
 TrialExpired::TrialExpired ()
@@ -22,23 +23,23 @@ TrialExpired::TrialExpired ()
                                    juce::ImageCache::getFromMemory (EpicaAuthData::button_buy_now_up_png, EpicaAuthData::button_buy_now_up_pngSize), 0.880f, juce::Colour (0x00000000),
                                    juce::Image(), 1.000f, juce::Colour (0x00000000),
                                    juce::ImageCache::getFromMemory (EpicaAuthData::button_buy_now_down_png, EpicaAuthData::button_buy_now_down_pngSize), 1.000f, juce::Colour (0x00000000));
-    juce__buyNowButton->setBounds (98, 370, 160, 46);
+    juce__buyNowButton->setBounds (147, 555, 240, 69);
 
     juce__label.reset (new juce::Label ("new label",
                                         TRANS("TRIAL EXPIRED")));
     addAndMakeVisible (juce__label.get());
-    juce__label->setFont (juce::Font (30.00f, juce::Font::plain).withTypefaceStyle ("Bold"));
+    juce__label->setFont (juce::Font (45.00f, juce::Font::plain).withTypefaceStyle ("Bold"));
     juce__label->setJustificationType (juce::Justification::centred);
     juce__label->setEditable (false, false, false);
     juce__label->setColour (juce::Label::textColourId, juce::Colours::white);
     juce__label->setColour (juce::TextEditor::textColourId, juce::Colours::black);
     juce__label->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x00000000));
 
-    juce__label->setBounds (28, 150, 300, 32);
+    juce__label->setBounds (42, 225, 450, 48);
 
     drawable1 = juce::Drawable::createFromImageData (EpicaAuthData::skin_trial_expired_png, EpicaAuthData::skin_trial_expired_pngSize);
 
-    setSize (356, 494);
+    setSize (epica_auth::kAuthWidth, epica_auth::kAuthHeight);
 }
 
 TrialExpired::~TrialExpired()
@@ -54,7 +55,7 @@ void TrialExpired::paint (juce::Graphics& g)
     g.fillAll (juce::Colour (0xff323e44));
 
     {
-        int x = 0, y = 0, width = 356, height = 494;
+        int x = 0, y = 0, width = epica_auth::kAuthWidth, height = epica_auth::kAuthHeight;
         g.setColour (juce::Colours::black);
         jassert (drawable1 != nullptr);
         if (drawable1 != nullptr)

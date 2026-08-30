@@ -1,7 +1,7 @@
 /*
   ==============================================================================
 
-  Shared Epica auth screen. Fixed 356x494 canvas, identical across all plugins.
+  Shared Epica auth screen. Fixed 534x741 canvas, identical across all plugins.
 
   ==============================================================================
 */
@@ -12,6 +12,7 @@
 
 #include <EpicaAuthData.h>
 #include "StartTrial.h"
+#include "AuthCanvas.h"
 #include "../epica_auth_AuthConstants.h"
 #include "../epicalib/Datetime.h"
 #include "../epicalib/Platforms.h"
@@ -33,13 +34,13 @@ StartTrial::StartTrial (std::function<void()> openPlugin, std::function<void()> 
                                        juce::ImageCache::getFromMemory (EpicaAuthData::button_start_trial_up_png, EpicaAuthData::button_start_trial_up_pngSize), 1.000f, juce::Colour (0x00000000),
                                        juce::Image(), 1.000f, juce::Colour (0x00000000),
                                        juce::ImageCache::getFromMemory (EpicaAuthData::button_start_trial_down_png, EpicaAuthData::button_start_trial_down_pngSize), 1.000f, juce::Colour (0x00000000));
-    juce__StartTrialButton->setBounds (28, 300, 300, 46);
+    juce__StartTrialButton->setBounds (42, 450, 450, 69);
 
     drawable1 = juce::Drawable::createFromImageData (EpicaAuthData::skin_start_trial_png, EpicaAuthData::skin_start_trial_pngSize);
 
     addChildComponent (validatingOverlay);
 
-    setSize (356, 494);
+    setSize (epica_auth::kAuthWidth, epica_auth::kAuthHeight);
 }
 
 StartTrial::~StartTrial()
@@ -54,7 +55,7 @@ void StartTrial::paint (juce::Graphics& g)
     g.fillAll (juce::Colour (0xff323e44));
 
     {
-        int x = 0, y = 0, width = 356, height = 494;
+        int x = 0, y = 0, width = epica_auth::kAuthWidth, height = epica_auth::kAuthHeight;
         g.setColour (juce::Colours::black);
         jassert (drawable1 != nullptr);
         if (drawable1 != nullptr)

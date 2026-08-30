@@ -23,9 +23,20 @@ modules/epica_auth/
 assets/                        canonical skin PNGs + Aldrich / Mulish fonts
 ```
 
-The auth screens are a **fixed 356×494** and identical across every plugin. They no
-longer track each plugin's `PluginView` size — the plugin editor opens at the auth
-canvas size and resizes to its `PluginView` design size once validation passes.
+The auth screens are a **fixed 534×741** and identical across every plugin
+(`epica_auth::kAuthWidth` / `kAuthHeight` in `ui/AuthCanvas.h` — the single source
+of truth; the bundled `skin_*.png` art is a matching 2× 1068×1482). The canvas is
+sized so the licence-key field on the Auth screen holds a full PEM public key
+without cramped wrapping.
+
+They no longer track each plugin's `PluginView` size — the plugin editor opens at
+the auth canvas size and resizes to its `PluginView` design size once validation
+passes. The editor must host the auth view **non-resizable**, e.g.
+
+```cpp
+setResizable (false, false);
+setSize (epica_auth::kAuthWidth, epica_auth::kAuthHeight);
+```
 
 ## Consuming it from a plugin
 

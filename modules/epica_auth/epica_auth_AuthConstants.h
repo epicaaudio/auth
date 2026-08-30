@@ -17,6 +17,6 @@ enum class ValidationState {
   VALID,       // File ok on trial mode
 };
 
-inline int MONGO_ID_SIZE = 24;
-inline int SERVER_TOKEN_SIZE = 512;
-inline int ISODATE_SIZE = 24;
+constexpr int MONGO_ID_SIZE = 24;
+constexpr int SERVER_TOKEN_SIZE = 512;
+constexpr int ISODATE_SIZE = 24;

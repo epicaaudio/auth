@@ -1,7 +1,7 @@
 /*
   ==============================================================================
 
-  Shared Epica auth screen. Fixed 356x494 canvas, identical across all plugins.
+  Shared Epica auth screen. Fixed 534x741 canvas, identical across all plugins.
 
   ==============================================================================
 */
@@ -10,6 +10,7 @@
 
 #include <EpicaAuthData.h>
 #include "Auth.h"
+#include "AuthCanvas.h"
 #include "Fonts.h"
 #include "../epicalib/Logger.h"
 #include "../auth/AuthClient.h"
@@ -20,13 +21,13 @@ Auth::Auth (std::function<void()> openPlugin)
 {
     juce__pass_error.reset (new juce::Label ("pass error", juce::String()));
     addAndMakeVisible (juce__pass_error.get());
-    juce__pass_error->setFont (EpicaLib::Fonts::mulish (15.00f));
+    juce__pass_error->setFont (EpicaLib::Fonts::mulish (22.50f));
     juce__pass_error->setJustificationType (juce::Justification::centred);
     juce__pass_error->setEditable (false, false, false);
     juce__pass_error->setColour (juce::Label::textColourId, juce::Colours::red);
     juce__pass_error->setColour (juce::TextEditor::textColourId, juce::Colours::black);
     juce__pass_error->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x00000000));
-    juce__pass_error->setBounds (206, 207, 184, 36);
+    juce__pass_error->setBounds (309, 311, 276, 54);
 
     juce__textLicense.reset (new juce::TextEditor ("LicenseTextBox"));
     addAndMakeVisible (juce__textLicense.get());
@@ -39,7 +40,7 @@ Auth::Auth (std::function<void()> openPlugin)
     juce__textLicense->setColour (juce::TextEditor::textColourId, juce::Colour (0xff252525));
     juce__textLicense->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x50495358));
     juce__textLicense->setText (juce::String());
-    juce__textLicense->setBounds (28, 210, 300, 128);
+    juce__textLicense->setBounds (42, 315, 450, 192);
 
     juce__textEmail.reset (new juce::TextEditor ("TextEmail"));
     addAndMakeVisible (juce__textEmail.get());
@@ -52,57 +53,57 @@ Auth::Auth (std::function<void()> openPlugin)
     juce__textEmail->setColour (juce::TextEditor::textColourId, juce::Colour (0xff252525));
     juce__textEmail->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x50495358));
     juce__textEmail->setText (juce::String());
-    juce__textEmail->setBounds (28, 134, 300, 34);
+    juce__textEmail->setBounds (42, 201, 450, 51);
 
     juce__label.reset (new juce::Label ("new label", TRANS("License key")));
     addAndMakeVisible (juce__label.get());
-    juce__label->setFont (EpicaLib::Fonts::aldrich (11.00f));
+    juce__label->setFont (EpicaLib::Fonts::aldrich (16.50f));
     juce__label->setJustificationType (juce::Justification::centredLeft);
     juce__label->setEditable (false, false, false);
     juce__label->setColour (juce::Label::textColourId, juce::Colour (0xff3182b5));
     juce__label->setColour (juce::TextEditor::textColourId, juce::Colours::black);
     juce__label->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x00000000));
-    juce__label->setBounds (28, 192, 150, 16);
+    juce__label->setBounds (42, 288, 225, 24);
 
     juce__label2.reset (new juce::Label ("new label", TRANS("Email")));
     addAndMakeVisible (juce__label2.get());
-    juce__label2->setFont (EpicaLib::Fonts::aldrich (11.00f));
+    juce__label2->setFont (EpicaLib::Fonts::aldrich (16.50f));
     juce__label2->setJustificationType (juce::Justification::centredLeft);
     juce__label2->setEditable (false, false, false);
     juce__label2->setColour (juce::Label::textColourId, juce::Colour (0xff3182b5));
     juce__label2->setColour (juce::TextEditor::textColourId, juce::Colours::black);
     juce__label2->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x00000000));
-    juce__label2->setBounds (28, 116, 150, 16);
+    juce__label2->setBounds (42, 174, 225, 24);
 
     juce__textEmailError.reset (new juce::Label ("TextEmailError", juce::String()));
     addAndMakeVisible (juce__textEmailError.get());
-    juce__textEmailError->setFont (EpicaLib::Fonts::mulish (14.00f));
+    juce__textEmailError->setFont (EpicaLib::Fonts::mulish (21.00f));
     juce__textEmailError->setJustificationType (juce::Justification::centredRight);
     juce__textEmailError->setEditable (false, false, false);
     juce__textEmailError->setColour (juce::Label::textColourId, juce::Colour (0x90eb1818));
     juce__textEmailError->setColour (juce::TextEditor::textColourId, juce::Colours::black);
     juce__textEmailError->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x00000000));
-    juce__textEmailError->setBounds (28, 172, 300, 14);
+    juce__textEmailError->setBounds (42, 258, 450, 21);
 
     juce__textLicenseError.reset (new juce::Label ("TextLicenseError", juce::String()));
     addAndMakeVisible (juce__textLicenseError.get());
-    juce__textLicenseError->setFont (EpicaLib::Fonts::mulish (14.00f));
+    juce__textLicenseError->setFont (EpicaLib::Fonts::mulish (21.00f));
     juce__textLicenseError->setJustificationType (juce::Justification::centred);
     juce__textLicenseError->setEditable (false, false, false);
     juce__textLicenseError->setColour (juce::Label::textColourId, juce::Colour (0x90f50000));
     juce__textLicenseError->setColour (juce::TextEditor::textColourId, juce::Colours::black);
     juce__textLicenseError->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x00000000));
-    juce__textLicenseError->setBounds (28, 344, 300, 14);
+    juce__textLicenseError->setBounds (42, 516, 450, 21);
 
     juce__submitInfoText.reset (new juce::Label ("SubmitInfoText", juce::String()));
     addAndMakeVisible (juce__submitInfoText.get());
-    juce__submitInfoText->setFont (EpicaLib::Fonts::mulish (13.00f));
+    juce__submitInfoText->setFont (EpicaLib::Fonts::mulish (19.50f));
     juce__submitInfoText->setJustificationType (juce::Justification::centredRight);
     juce__submitInfoText->setEditable (false, false, false);
     juce__submitInfoText->setColour (juce::Label::textColourId, juce::Colour (0xc074e2fd));
     juce__submitInfoText->setColour (juce::TextEditor::textColourId, juce::Colours::black);
     juce__submitInfoText->setColour (juce::TextEditor::backgroundColourId, juce::Colour (0x00000000));
-    juce__submitInfoText->setBounds (28, 420, 300, 15);
+    juce__submitInfoText->setBounds (42, 630, 450, 23);
 
     juce__textLicenseSubmit.reset (new juce::ImageButton ("new button"));
     addAndMakeVisible (juce__textLicenseSubmit.get());
@@ -113,13 +114,13 @@ Auth::Auth (std::function<void()> openPlugin)
                                         juce::ImageCache::getFromMemory (EpicaAuthData::button_auth_up_png, EpicaAuthData::button_auth_up_pngSize), 1.000f, juce::Colour (0x00000000),
                                         juce::Image(), 1.000f, juce::Colour (0x00000000),
                                         juce::ImageCache::getFromMemory (EpicaAuthData::button_auth_down_png, EpicaAuthData::button_auth_down_pngSize), 1.000f, juce::Colour (0x00000000));
-    juce__textLicenseSubmit->setBounds (28, 366, 300, 46);
+    juce__textLicenseSubmit->setBounds (42, 549, 450, 69);
 
     drawable1 = juce::Drawable::createFromImageData (EpicaAuthData::skin_auth_png, EpicaAuthData::skin_auth_pngSize);
 
     addChildComponent (validatingOverlay);
 
-    setSize (356, 494);
+    setSize (epica_auth::kAuthWidth, epica_auth::kAuthHeight);
 }
 
 Auth::~Auth()
@@ -142,7 +143,7 @@ void Auth::paint (juce::Graphics& g)
     g.fillAll (juce::Colour (0xff0a1016));
 
     {
-        int x = 0, y = 0, width = 356, height = 494;
+        int x = 0, y = 0, width = epica_auth::kAuthWidth, height = epica_auth::kAuthHeight;
         g.setColour (juce::Colours::black);
         jassert (drawable1 != nullptr);
         if (drawable1 != nullptr)
