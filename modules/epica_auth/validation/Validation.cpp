@@ -1,5 +1,6 @@
 #include <fstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "./Validation.h"
@@ -256,4 +257,119 @@ ValidationResult validateLiveFile(const std::string& path) {
   }
 
   return {ValidationState::VALID, true};
+}
+
+// ---------------------------------------------------------------------------
+// file validation + occasional non-blocking server "session" re-check
+// (was the readLicenseFile + dice-roll block copy-pasted into every plugin's
+//  createPluginFilter(); see Validation.h for the contract)
+// ---------------------------------------------------------------------------
+
+namespace {
+
+// Decrypts a validated live/NFR license file (serialNumber|SERVER_TOKEN|licenseId)
+// and pulls out the two fields the session ping needs. `parsed` is false only for
+// a file that would also have failed validateLiveFile / validateNFRFile, so in
+// practice this never fails on the VALID path.
+struct SessionPingFields {
+  bool parsed = false;
+  std::string licenseId;
+  std::string serialFromFile;
+};
+
+SessionPingFields parseSessionPingFields(const std::string& filePath) {
+  std::vector<char> buffer;
+  if (!readFileToBuffer(filePath, buffer)) return {};
+
+  const std::string decrypted = decryptBuffer(buffer);
+  const size_t firstPipePos = decrypted.find('|');
+  if (firstPipePos == std::string::npos) return {};
+  const size_t secondPipePos = decrypted.find('|', firstPipePos + 1);
+  if (secondPipePos == std::string::npos) return {};
+
+  SessionPingFields fields;
+  fields.parsed = true;
+  fields.serialFromFile = decrypted.substr(0, firstPipePos);
+  fields.licenseId = EpicaLib::Helpers::filterAlphanumeric(
+      decrypted.substr(secondPipePos + 1, MONGO_ID_SIZE));
+  return fields;
+}
+
+// Fires verifyNFRSession / verifySession on a detached thread, exactly as the old
+// inline plugin code did. The ping does its own blocking HTTP + file rewrite and
+// touches no JUCE UI, so a raw std::thread is fine here.
+void spawnSessionPing(bool nfr, const std::string& filePath) {
+  const SessionPingFields fields = parseSessionPingFields(filePath);
+  if (!fields.parsed) {
+    EpicaLib::Logger::warning(
+        "session re-check: could not parse a VALID license file, skipping ping: " + filePath);
+    return;
+  }
+
+  void (*pingFn)(std::string, std::string) =
+      nfr ? &EpicaLib::Helpers::verifyNFRSession : &EpicaLib::Helpers::verifySession;
+  std::thread(pingFn, fields.licenseId, fields.serialFromFile).detach();
+}
+
+} // namespace
+
+ValidationResult validateNFRWithSessionCheck(const std::string& nfrFilePath, int sessionCheckOdds) {
+  const ValidationResult fileResult = validateNFRFile(nfrFilePath);
+
+  if (fileResult.state == ValidationState::EXPIRED) {
+    EpicaLib::Platforms::removeFile(nfrFilePath);
+    return fileResult;
+  }
+  if (fileResult.state != ValidationState::VALID) return fileResult;
+
+  const int diceRoll = EpicaLib::Helpers::genRandomNumber(sessionCheckOdds);
+  EpicaLib::Logger::debug("NFR session-check diceRoll: " + std::to_string(diceRoll));
+  if (diceRoll == 1) {
+    EpicaLib::Logger::info("NFR: session-check roll hit, pinging server in background");
+    spawnSessionPing(/*nfr=*/true, nfrFilePath);
+  }
+
+  return fileResult;
+}
+
+ValidationResult validateLiveWithSessionCheck(const std::string& liveFilePath, int sessionCheckOdds) {
+  const ValidationResult fileResult = validateLiveFile(liveFilePath);
+
+  if (fileResult.state != ValidationState::VALID) return fileResult;
+
+  const int diceRoll = EpicaLib::Helpers::genRandomNumber(sessionCheckOdds);
+  EpicaLib::Logger::debug("LIVE session-check diceRoll: " + std::to_string(diceRoll));
+  if (diceRoll == 1) {
+    EpicaLib::Logger::info("LIVE: session-check roll hit, pinging server in background");
+    spawnSessionPing(/*nfr=*/false, liveFilePath);
+  }
+
+  return fileResult;
+}
+
+ValidationResult validateTrialWithServerCheck(const std::string& pluginSlug,
+                                              const std::string& trialFilePath,
+                                              const std::string& hardExpiryIso,
+                                              int serverCheckOdds) {
+  if (EpicaLib::Datetime::epochNow() > EpicaLib::Datetime::isoToEpoch(&hardExpiryIso)) {
+    EpicaLib::Logger::info("TRIAL: past hard expiry " + hardExpiryIso);
+    return {ValidationState::EXPIRED, false};
+  }
+
+  if (!EpicaLib::Platforms::fileExists(trialFilePath)) {
+    EpicaLib::Logger::warning("TRIAL: no local trial file, deferring to StartTrial screen");
+    return {ValidationState::FETCH_MODE, false};
+  }
+
+  const int diceRoll = EpicaLib::Helpers::genRandomNumber(serverCheckOdds);
+  EpicaLib::Logger::debug("TRIAL server-check diceRoll: " + std::to_string(diceRoll));
+  if (diceRoll == 1) {
+    EpicaLib::Logger::info("TRIAL: server-check roll hit, refreshing trial file in background");
+    // performTrialServerAuthSync does the blocking POST + file rewrite/delete; run
+    // it detached and ignore the result. A server-side expiry/revocation therefore
+    // lands on the next launch, when validateTrialFile sees the rewritten file.
+    std::thread(performTrialServerAuthSync, pluginSlug, trialFilePath).detach();
+  }
+
+  return validateTrialFile(trialFilePath);
 }
