@@ -36,13 +36,13 @@ ValidationResult performTrialServerAuthSync(const std::string& pluginSlug,
 // Each call:
 //   1. validates the on-disk license file (validateNFRFile / validateLiveFile);
 //      for NFR an EXPIRED file is also removed, matching the old inline behaviour;
-//   2. only when the file is VALID, rolls genRandomNumber(sessionCheckOdds) and, on
-//      a result of 1 (=> roughly 1-in-sessionCheckOdds; a value <= 1 never fires,
-//      exactly as the old genRandomNumber(N) == 1 check did), fires
-//      EpicaLib::Helpers::verifyNFRSession / verifySession on a DETACHED thread.
-//      That ping hits POST /api/auth-plugin-session and, on a 4xx, deletes /
-//      expires the local license file so a revoked licence fails validation on the
-//      NEXT launch.
+//   2. only when the file is VALID, rolls genRandomNumber() against
+//      {NFR,LIVE}_SERVER_CHECK_ODDS (epica_auth_AuthConstants.h) and, on a result
+//      of 1 (=> roughly 1-in-N; a value <= 1 never fires, exactly as the old
+//      genRandomNumber(N) == 1 check did), fires EpicaLib::Helpers::verifyNFRSession
+//      / verifySession on a DETACHED thread. That ping hits
+//      POST /api/auth-plugin-session and, on a 4xx, deletes / expires the local
+//      license file so a revoked licence fails validation on the NEXT launch.
 //
 // The ping never blocks and never changes the result: the returned
 // ValidationResult is always the file-validation result.
@@ -50,21 +50,22 @@ ValidationResult performTrialServerAuthSync(const std::string& pluginSlug,
 // NOTE: there is deliberately no synchronous performNFRServerAuth /
 // performLiveServerAuth. Do not reintroduce one without a deliberate decision to
 // gate plugin load on a blocking network call.
-ValidationResult validateNFRWithSessionCheck (const std::string& nfrFilePath,  int sessionCheckOdds);
-ValidationResult validateLiveWithSessionCheck(const std::string& liveFilePath, int sessionCheckOdds);
+ValidationResult validateNFRWithSessionCheck (const std::string& nfrFilePath);
+ValidationResult validateLiveWithSessionCheck(const std::string& liveFilePath);
 
 // TRIAL startup validation for createPluginFilter(), same non-blocking shape as the
 // two above. Replaces the per-plugin hardISO + fileExists + dice-roll block.
 //
-//   1. now > hardExpiryIso                 -> {EXPIRED,    false}  (compile-time kill
-//                                             switch; bump per release)
+//   1. now > TRIAL_HARD_EXPIRY_ISO         -> {EXPIRED,    false}  (compile-time kill
+//                                             switch in epica_auth_AuthConstants.h;
+//                                             bump per release)
 //   2. no local trial file                 -> {FETCH_MODE, false}  (StartTrial screen
 //                                             then fetches one, synchronously)
 //   3. otherwise the local file's own 30-day window (validateTrialFile) gates the
-//      load, and on a roll of genRandomNumber(serverCheckOdds) == 1 a background
-//      DETACHED performTrialServerAuthSync refreshes the file (new start date) or
-//      deletes / "expired"-marks it, so a server-side early-expiry or revocation
-//      lands on the NEXT launch.
+//      load, and on a roll of genRandomNumber(TRIAL_SERVER_CHECK_ODDS) == 1 a
+//      background DETACHED performTrialServerAuthSync refreshes the file (new start
+//      date) or deletes / "expired"-marks it, so a server-side early-expiry or
+//      revocation lands on the NEXT launch.
 //
 // This is a deliberate change from the old inline TRIAL code, which ran the dice
 // roll's performTrialServerAuthSync SYNCHRONOUSLY and gated this load on it: a
@@ -72,6 +73,4 @@ ValidationResult validateLiveWithSessionCheck(const std::string& liveFilePath, i
 // invalidated. Same trade-off already accepted for NFR / Standard, negligible over
 // a 30-day trial, and it removes the network stall from plugin instantiation.
 ValidationResult validateTrialWithServerCheck(const std::string& pluginSlug,
-                                              const std::string& trialFilePath,
-                                              const std::string& hardExpiryIso,
-                                              int serverCheckOdds);
+                                              const std::string& trialFilePath);

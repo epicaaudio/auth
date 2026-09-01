@@ -20,3 +20,14 @@ enum class ValidationState {
 constexpr int MONGO_ID_SIZE = 24;
 constexpr int SERVER_TOKEN_SIZE = 512;
 constexpr int ISODATE_SIZE = 24;
+
+// Trial builds share one hard kill-switch date for the whole current generation;
+// bump this single line per trial-build release cycle. Consumed by
+// validateTrialWithServerCheck (validation/Validation.h).
+constexpr const char* TRIAL_HARD_EXPIRY_ISO = "2027-01-01T00:00:00";
+
+// Cadence of the background server re-checks in validate{Trial,NFR,Live}…: each
+// plugin load has roughly a 1-in-N chance of firing one. A value <= 1 never fires.
+constexpr int TRIAL_SERVER_CHECK_ODDS = 20;
+constexpr int NFR_SERVER_CHECK_ODDS = 100;
+constexpr int LIVE_SERVER_CHECK_ODDS = 100;

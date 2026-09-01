@@ -313,7 +313,7 @@ void spawnSessionPing(bool nfr, const std::string& filePath) {
 
 } // namespace
 
-ValidationResult validateNFRWithSessionCheck(const std::string& nfrFilePath, int sessionCheckOdds) {
+ValidationResult validateNFRWithSessionCheck(const std::string& nfrFilePath) {
   const ValidationResult fileResult = validateNFRFile(nfrFilePath);
 
   if (fileResult.state == ValidationState::EXPIRED) {
@@ -322,7 +322,7 @@ ValidationResult validateNFRWithSessionCheck(const std::string& nfrFilePath, int
   }
   if (fileResult.state != ValidationState::VALID) return fileResult;
 
-  const int diceRoll = EpicaLib::Helpers::genRandomNumber(sessionCheckOdds);
+  const int diceRoll = EpicaLib::Helpers::genRandomNumber(NFR_SERVER_CHECK_ODDS);
   EpicaLib::Logger::debug("NFR session-check diceRoll: " + std::to_string(diceRoll));
   if (diceRoll == 1) {
     EpicaLib::Logger::info("NFR: session-check roll hit, pinging server in background");
@@ -332,12 +332,12 @@ ValidationResult validateNFRWithSessionCheck(const std::string& nfrFilePath, int
   return fileResult;
 }
 
-ValidationResult validateLiveWithSessionCheck(const std::string& liveFilePath, int sessionCheckOdds) {
+ValidationResult validateLiveWithSessionCheck(const std::string& liveFilePath) {
   const ValidationResult fileResult = validateLiveFile(liveFilePath);
 
   if (fileResult.state != ValidationState::VALID) return fileResult;
 
-  const int diceRoll = EpicaLib::Helpers::genRandomNumber(sessionCheckOdds);
+  const int diceRoll = EpicaLib::Helpers::genRandomNumber(LIVE_SERVER_CHECK_ODDS);
   EpicaLib::Logger::debug("LIVE session-check diceRoll: " + std::to_string(diceRoll));
   if (diceRoll == 1) {
     EpicaLib::Logger::info("LIVE: session-check roll hit, pinging server in background");
@@ -348,9 +348,8 @@ ValidationResult validateLiveWithSessionCheck(const std::string& liveFilePath, i
 }
 
 ValidationResult validateTrialWithServerCheck(const std::string& pluginSlug,
-                                              const std::string& trialFilePath,
-                                              const std::string& hardExpiryIso,
-                                              int serverCheckOdds) {
+                                              const std::string& trialFilePath) {
+  const std::string hardExpiryIso = TRIAL_HARD_EXPIRY_ISO;
   if (EpicaLib::Datetime::epochNow() > EpicaLib::Datetime::isoToEpoch(&hardExpiryIso)) {
     EpicaLib::Logger::info("TRIAL: past hard expiry " + hardExpiryIso);
     return {ValidationState::EXPIRED, false};
@@ -361,7 +360,7 @@ ValidationResult validateTrialWithServerCheck(const std::string& pluginSlug,
     return {ValidationState::FETCH_MODE, false};
   }
 
-  const int diceRoll = EpicaLib::Helpers::genRandomNumber(serverCheckOdds);
+  const int diceRoll = EpicaLib::Helpers::genRandomNumber(TRIAL_SERVER_CHECK_ODDS);
   EpicaLib::Logger::debug("TRIAL server-check diceRoll: " + std::to_string(diceRoll));
   if (diceRoll == 1) {
     EpicaLib::Logger::info("TRIAL: server-check roll hit, refreshing trial file in background");
