@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Clean, configure, build and run the epica_auth unit tests.
+#
+#   ./run_test
+#   JUCE_DIR=/path/to/JUCE ./run_test
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+BUILD_DIR="$ROOT/build/tests"
+JUCE_DIR="${JUCE_DIR:-$ROOT/../plugins/drivedown/thirdparty/juce}"
+
+# On macOS, xcode-select may point at an older Xcode.app whose clang can't parse
+# the Command Line Tools' newer SDK. Use the CLT clang, which matches that SDK.
+CLT_BIN=/Library/Developer/CommandLineTools/usr/bin
+if [[ "$(uname)" == "Darwin" && -z "${CC:-}" && -x "$CLT_BIN/clang" ]]; then
+  export CC="$CLT_BIN/clang"
+  export CXX="$CLT_BIN/clang++"
+  export SDKROOT="${SDKROOT:-/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk}"
+
+  # A stale, near-empty CLT usr/include/c++/v1 (left over from an old install)
+  # shadows the SDK's libc++. Point clang at the SDK's headers explicitly.
+  if [[ ! -f "$CLT_BIN/../include/c++/v1/algorithm" ]]; then
+    LIBCXX_FLAG="-stdlib++-isystem $SDKROOT/usr/include/c++/v1"
+    export CXXFLAGS="${CXXFLAGS:-} $LIBCXX_FLAG"
+    export OBJCXXFLAGS="${OBJCXXFLAGS:-} $LIBCXX_FLAG"
+  fi
+fi
+
+rm -rf "$BUILD_DIR"
+
+cmake -S "$ROOT/tests" -B "$BUILD_DIR" -G Ninja \
+  -DEPICA_AUTH_JUCE_DIR="$JUCE_DIR"
+cmake --build "$BUILD_DIR"
+ctest --test-dir "$BUILD_DIR" --output-on-failure
