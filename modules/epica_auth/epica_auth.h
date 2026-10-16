@@ -30,6 +30,13 @@
 #include <juce_graphics/juce_graphics.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
+// juce::URL can only do HTTPS on Linux through libcurl, and JUCE's CMake turns
+// curl off there unless the target opts in, which would make every auth request
+// fail at runtime. Plugins: pass NEEDS_CURL TRUE to juce_add_plugin.
+#if JUCE_LINUX && ! JUCE_USE_CURL && ! EPICA_AUTH_ALLOW_NO_CURL
+ #error "epica_auth requires curl on Linux: add NEEDS_CURL TRUE to juce_add_plugin (or define EPICA_AUTH_ALLOW_NO_CURL=1 for offline builds such as tests)."
+#endif
+
 // --- headless core -----------------------------------------------------------
 #include "epica_auth_AuthConstants.h"
 #include "epicalib/Platforms.h"

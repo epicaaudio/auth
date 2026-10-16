@@ -63,6 +63,28 @@ The plugin must define the usual auth compile definitions (already set by every
 plugin's `CMakeLists.txt`): `AUTH_SERVER_URL`, `SERVER_TOKEN`, `AUTHORIZATION_TOKEN`,
 `XOR_KEY`, `PLUGIN_SLUG`, `STACKS_PRODUCT_ID`, and the `*_BUILD` flavour flag.
 
+### Linux
+
+On Linux the plugin target must link curl, because `juce::URL` needs it for HTTPS
+and JUCE's CMake turns it off unless asked. Without it the module fails to compile:
+
+```cmake
+juce_add_plugin(${INTERNAL_PLUGIN_NAME} ... NEEDS_CURL TRUE)
+```
+
+Build machines need the libcurl dev package (e.g. `libcurl4-openssl-dev`) plus
+JUCE's usual Linux dependencies.
+
+Platform differences:
+
+| | macOS | Windows | Linux |
+|---|---|---|---|
+| Data folder (licenses, trial, settings, `runtime.log`) | `/Library/Application Support/Epica Audio` | `C:\ProgramData\Epica Audio` | `$XDG_DATA_HOME/Epica Audio`, else `~/.local/share/Epica Audio` (per user) |
+| Machine serial | `system_profiler` serial | BIOS serial | `/etc/machine-id` |
+| Computer name | Model name | Manufacturer | DMI `product_name`, else `sys_vendor` |
+
+Logs for a plugin are at `<data folder>/<PLUGIN_SLUG>/runtime.log`.
+
 Remove the now-duplicated files from the plugin tree (`EpicaLib/*`, `XOR.*`,
 `ValidatingOverlay.h`, `validations/**`, the 8 screen `.{cpp,h}`) and repoint the
 handful of `#include`s to `<epica_auth/epica_auth.h>`.

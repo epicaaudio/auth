@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstring>
+#include <initializer_list>
 
 #include "./Platforms.h"
 #include "./Helpers.h"
@@ -49,6 +50,18 @@ std::string runCommandHidden(const std::string& command) {
     }
 
     return result;
+}
+#endif
+
+#ifdef __linux__
+// Reads the first non-empty file among paths (sysfs / /etc identifiers).
+std::string readFirstAvailable(std::initializer_list<const char*> paths) {
+    for (const char* path : paths) {
+        std::ifstream file(path);
+        std::string content;
+        if (file && std::getline(file, content) && !content.empty()) return content;
+    }
+    return "";
 }
 #endif
 
@@ -201,6 +214,10 @@ std::string getSerialNumber() {
     result = runCommandHidden(
         "powershell -Command \"(Get-CimInstance Win32_BIOS | Select-Object -ExpandProperty SerialNumber)\""
     );
+#elif defined(__linux__)
+    // DMI serial / product_uuid are root-only on Linux; machine-id is
+    // world-readable and stable for the lifetime of the OS install.
+    result = readFirstAvailable({ "/etc/machine-id", "/var/lib/dbus/machine-id" });
 #else
     const char * cmd = "system_profiler SPHardwareDataType | grep -iE 'Serial' | sed 's/Serial//i' | sed 's/number//i' | sed 's/system//i' | sed 's/morphed//i' | tr -d '():' | sed 's/^[ \\t]*//' | tr -d '\\n\\r'";
 
@@ -240,6 +257,8 @@ std::string getComputerName() {
     result = runCommandHidden(
         "powershell -Command \"(Get-WmiObject Win32_ComputerSystem).Manufacturer\""
     );
+#elif defined(__linux__)
+    result = readFirstAvailable({ "/sys/class/dmi/id/product_name", "/sys/class/dmi/id/sys_vendor" });
 #else
     const char* cmd = "system_profiler SPHardwareDataType | grep -iE 'Name' | sed 's/Model//i' | sed 's/Name//i' | tr -d '():' | sed 's/^[ \t]*//' | tr -d '\n\r'";
 

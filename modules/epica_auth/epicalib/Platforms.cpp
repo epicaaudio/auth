@@ -11,6 +11,12 @@ typedef int mode_t;
 #include <sys/stat.h>
 #endif
 
+#ifdef __linux__
+#include <cstdlib>
+#include <pwd.h>
+#include <unistd.h>
+#endif
+
 #include <errno.h>
 #include <cstdio>
 #include <array>
@@ -31,6 +37,11 @@ bool createEpicaDir(const std::string& path, mode_t mode) {
     int result = _mkdir(path.c_str());
     return result != -1 || errno == EEXIST;
 #else
+#ifdef __linux__
+    // The Linux data folder lives under the user's home (e.g. ~/.local/share),
+    // whose parents may not exist yet on a fresh account: create them first.
+    if (!juce::File(path).getParentDirectory().createDirectory()) return false;
+#endif
     int result = mkdir(path.c_str(), mode);
     return result != -1 || errno == EEXIST;
 #endif
@@ -81,6 +92,20 @@ const std::string& getPathSeparator() {
 std::string getEpicaFolder() {
 #ifdef _WIN32
     return "C:\\ProgramData\\Epica Audio";
+#elif defined(__linux__)
+    // No writable system-wide location for a non-root plugin on Linux, so use
+    // the per-user XDG data folder: $XDG_DATA_HOME, else ~/.local/share.
+    const char* xdgDataHome = std::getenv("XDG_DATA_HOME");
+    if (xdgDataHome != nullptr && xdgDataHome[0] == '/') {
+        return std::string(xdgDataHome) + "/Epica Audio";
+    }
+
+    const char* home = std::getenv("HOME");
+    if (home == nullptr || home[0] == '\0') {
+        const passwd* pw = getpwuid(getuid());
+        home = pw != nullptr ? pw->pw_dir : "/tmp";
+    }
+    return std::string(home) + "/.local/share/Epica Audio";
 #else
     return "/Library/Application Support/Epica Audio";
 #endif

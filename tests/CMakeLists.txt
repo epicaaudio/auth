@@ -31,13 +31,15 @@ juce_add_console_app(EpicaAuthTests PRODUCT_NAME "EpicaAuthTests")
 
 target_sources(EpicaAuthTests PRIVATE
     Main.cpp
-    XORTests.cpp)
+    XORTests.cpp
+    PlatformsTests.cpp)
 
 # Dummy values for the compile definitions every plugin normally provides.
 target_compile_definitions(EpicaAuthTests PRIVATE
     JUCE_UNIT_TESTS=1
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
+    EPICA_AUTH_ALLOW_NO_CURL=1
     JUCE_MODAL_LOOPS_PERMITTED=1
     AUTH_SERVER_URL="http://localhost"
     SERVER_TOKEN="test-server-token"
